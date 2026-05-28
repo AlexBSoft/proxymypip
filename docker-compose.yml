@@ -1,0 +1,19 @@
+services:
+  pypi-cache:
+    build: .
+    container_name: pypi-cache
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # pip/uv proxy:  pip install -i http://host:8080/simple/ ...
+      - "8090:8090"   # web dashboard: http://host:8090/
+    volumes:
+      - ./cache:/cache
+    environment:
+      UPSTREAM: https://pypi.org
+      INDEX_TTL: "600"
+      MAX_CACHE_MB: "0"      # 0 = unlimited; set e.g. "5000" for a 5 GB LRU cap
+      # PROXY: http://user:pass@proxy.example.com:3128
+
+networks:
+  default:
+    name: pypi-cache
